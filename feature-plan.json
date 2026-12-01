@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_feature": "search-relevance-scores",
+  "current_feature": "llm-advisory",
   "features": [
     {
       "id": "backend-skeleton",
@@ -159,7 +159,7 @@
     {
       "id": "llm-advisory",
       "title": "Opt-in LLM advisory explanations with mocked adapters",
-      "status": "in_progress",
+      "status": "done",
       "acceptance": [
         "LLM_API_KEY, LLM_PROVIDER, LLM_MODEL, LLM_BASE_URL support",
         "OpenAI-compatible, Anthropic, Gemini adapters via httpx",
