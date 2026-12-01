@@ -4,7 +4,7 @@ Each round completes one feature or repair. Future items are planned, not implem
 
 ## Current round
 
-search-relevance-scores
+llm-advisory
 
 ## Roadmap
 
@@ -111,7 +111,7 @@ Tests: `backend/tests/test_api.py::TestSearchAPI`, `frontend/src/__tests__/Searc
 
 ### llm-advisory — Opt-in LLM advisory explanations with mocked adapters
 
-Status: in_progress
+Status: done
 
 Acceptance:
 - LLM_API_KEY, LLM_PROVIDER, LLM_MODEL, LLM_BASE_URL support
