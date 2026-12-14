@@ -101,3 +101,29 @@ class TestLLMBaseURL:
         service = LLMAdvisoryService(settings)
         assert service.adapter is not None
         assert service.adapter.base_url == "https://api.openai.com/v1"
+
+
+class TestLLMUnknownProvider:
+    """Test that unknown LLM providers issue a warning instead of silently failing."""
+
+    @pytest.mark.asyncio
+    async def test_unknown_provider_issues_warning(self):
+        """Verify that an unknown LLM provider triggers a warning."""
+        import warnings
+
+        settings = Settings()
+        settings.llm_api_key = "sk-test-key-1234567890abcdef"
+        settings.llm_provider = "unknown-provider"
+        settings.llm_model = "gpt-3.5-turbo"
+
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            service = LLMAdvisoryService(settings)
+            assert service.adapter is None
+
+            # Should have issued a warning about unknown provider
+            assert len(w) == 1
+            assert "Unknown LLM provider" in str(w[0].message)
+            assert "openai-compatible" in str(w[0].message)
+            assert "anthropic" in str(w[0].message)
+            assert "gemini" in str(w[0].message)

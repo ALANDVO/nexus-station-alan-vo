@@ -8,6 +8,7 @@ When no key is set, returns an empty advisory (no external call).
 from __future__ import annotations
 
 import json
+import warnings
 from typing import Optional
 
 from fastapi import Depends
@@ -121,6 +122,11 @@ class LLMAdvisoryService:
             return GeminiAdapter(self.settings.llm_api_key, self.settings.llm_model)
         # fallback to a generic HTTP POST to base_url if provider is custom
         # (implementation omitted for brevity)
+        warnings.warn(
+            f"Unknown LLM provider '{provider}'; no adapter will be created. "
+            "Supported providers: openai-compatible, anthropic, gemini.",
+            stacklevel=2,
+        )
         return None
 
     async def generate_advisory(self, prompt: str) -> str:
