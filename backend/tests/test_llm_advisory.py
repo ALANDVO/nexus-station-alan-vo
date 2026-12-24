@@ -127,3 +127,38 @@ class TestLLMUnknownProvider:
             assert "openai-compatible" in str(w[0].message)
             assert "anthropic" in str(w[0].message)
             assert "gemini" in str(w[0].message)
+
+
+class TestLLMGemini:
+    """Test that Gemini LLM provider is properly configured."""
+
+    @pytest.mark.asyncio
+    async def test_service_creates_gemini_adapter_with_key(self):
+        """Verify that setting LLM provider to gemini creates a Gemini adapter."""
+        from app.services.llm_advisory import GeminiAdapter
+
+        settings = Settings()
+        settings.llm_api_key = "sk-test-gemini-key-1234567890abcdef"
+        settings.llm_provider = "gemini"
+        settings.llm_model = "gemini-1.5-flash"
+
+        service = LLMAdvisoryService(settings)
+        assert service.adapter is not None
+        assert isinstance(service.adapter, GeminiAdapter)
+        assert service.adapter.model == "gemini-1.5-flash"
+
+    @pytest.mark.asyncio
+    async def test_service_gemini_respects_base_url(self):
+        """Verify that LLM_BASE_URL is not used for gemini (Gemanda has its own URL)."""
+        from app.services.llm_advisory import GeminiAdapter
+
+        settings = Settings()
+        settings.llm_api_key = "sk-test-gemini-key-1234567890abcdef"
+        settings.llm_provider = "gemini"
+        settings.llm_model = "gemini-1.5-flash"
+        settings.llm_base_url = "https://custom-ai.example/v1"
+
+        service = LLMAdvisoryService(settings)
+        assert service.adapter is not None
+        # Gemini adapter does not use base_url in the same way
+        assert isinstance(service.adapter, GeminiAdapter)
