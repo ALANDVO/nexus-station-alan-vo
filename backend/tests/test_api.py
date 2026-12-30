@@ -153,3 +153,31 @@ class TestHandoffAPI:
         # Verify the memory was restored
         search_resp = await client.get("/api/v1/memories")
         assert search_resp.json()["total"] == 1
+
+@pytest.mark.asyncio
+class TestAdvisoryAPI:
+    async def test_get_memory_advisory_no_llm_key(self, client: AsyncClient, db_conn, sample_memory_data):
+        """Advisory returns empty string when no LLM key is configured."""
+        # Create a memory first
+        resp = await client.post("/api/v1/memories", json=sample_memory_data)
+        assert resp.status_code == 201
+        memory_id = resp.json()["id"]
+
+        # Request advisory - should return empty advisory since no LLM key
+        resp = await client.get(f"/api/v1/memories/{memory_id}/advisory")
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body == {"advisory": ""}
+
+    async def test_get_memory_advisory_with_memory(self, client: AsyncClient, db_conn, sample_memory_data):
+        """Advisory endpoint returns 200 even when LLM is not configured."""
+        # Create a memory first
+        resp = await client.post("/api/v1/memories", json=sample_memory_data)
+        assert resp.status_code == 201
+        memory_id = resp.json()["id"]
+
+        # Request advisory - should return 200 with empty advisory
+        resp = await client.get(f"/api/v1/memories/{memory_id}/advisory")
+        assert resp.status_code == 200
+        body = resp.json()
+        assert "advisory" in body
